@@ -423,18 +423,6 @@ const sendUsdcFrom = async (keypairOrSecret, recipientAddress, amountUsdc) => {
 
     // Get or create the recipient's associated token account
     const recipientAta = await splToken.getOrCreateAssociatedTokenAccount(
-
-    // Simulate before broadcasting
-    transaction.recentBlockhash = (await connection.getLatestBlockhash()).blockhash;
-    transaction.feePayer = wallet.publicKey;
-    const sim = await connection.simulateTransaction(transaction);
-    if (sim.value.err) {
-      return {
-        success: false,
-        error: `USDC TX simulation failed: ${JSON.stringify(sim.value.err)}. No funds were sent.`
-      };
-    }
-
       connection, wallet, USDC_MINT, recipient
     );
 
@@ -447,6 +435,18 @@ const sendUsdcFrom = async (keypairOrSecret, recipientAddress, amountUsdc) => {
     );
 
     const transaction = new Transaction().add(transferIx);
+
+    // Simulate before broadcasting
+    transaction.recentBlockhash = (await connection.getLatestBlockhash()).blockhash;
+    transaction.feePayer = wallet.publicKey;
+    const sim = await connection.simulateTransaction(transaction);
+    if (sim.value.err) {
+      return {
+        success: false,
+        error: `USDC TX simulation failed: ${JSON.stringify(sim.value.err)}. No funds were sent.`
+      };
+    }
+
     const signature = await sendAndConfirmTransaction(connection, transaction, [wallet]);
 
     return {
